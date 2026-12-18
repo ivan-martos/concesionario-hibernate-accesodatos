@@ -98,27 +98,25 @@ public class ConcesionarioJpaDAOImp implements ConcesionarioDAO {
     public List<Coche> listaCoches() throws SQLException {
         // Abrimos la transacción
         try (EntityManager em = emf.createEntityManager()) {
-            try {
-                // creamos la consulta jpQL sobre tabla(entidad)
-                // getResultList()ejecuta la busqueda y devuelve la lista de objetos coche
-                return em.createQuery("SELECT c FROM coche C", Coche.class).getResultList();
-            } catch (Exception e) {
-                throw new SQLException("Error al obtener la lista de coches mediante JPA", e);
-            }
+            // no necesitamos para Select abrir con begin.
+            // creamos la consulta jpQL sobre tabla(entidad)
+            // getResultList()ejecuta la busqueda y devuelve la lista de objetos coche
+            return em.createQuery("SELECT c FROM coche C", Coche.class).getResultList();
+        } catch (Exception e) {
+            throw new SQLException("Error al obtener la lista de coches mediante JPA", e);
         }
     }
 
     @Override
     public List<Coche> listarCochesPorMarca(String marca) throws SQLException {
         try (EntityManager em = emf.createEntityManager()) {
-            try {
-                // creamos la consulta ahora filtrando por marca y la devvolvemos directamente
-                return em.createQuery("SELECT c FROM coche C WHERE c.marca = :marca", Coche.class)
-                        .setParameter("marca", marca) // asignamos el valor al parámetro
-                        .getResultList();
-            } catch (Exception e) {
-                throw new SQLException("Error al buscar los coches por marca mediante jpa");
-            }
+
+            // creamos la consulta ahora filtrando por marca y la devvolvemos directamente
+            return em.createQuery("SELECT c FROM coche C WHERE c.marca = :marca", Coche.class)
+                    .setParameter("marca", marca) // asignamos el valor al parámetro
+                    .getResultList();
+        } catch (Exception e) {
+            throw new SQLException("Error al buscar los coches por marca mediante jpa");
         }
     }
 
@@ -139,36 +137,37 @@ public class ConcesionarioJpaDAOImp implements ConcesionarioDAO {
 
         } catch (Exception e) {
             throw new SQLException("Error al insertar el cliente", e);
-            
+
         }
-       
+
     }
 
     @Override
     public int actualizarClciente(Cliente cl) throws SQLException {
         try (EntityManager em = emf.createEntityManager()) {
-            try{em.getTransaction().begin();
+            try {
+                em.getTransaction().begin();
                 em.merge(cl);
                 em.getTransaction().commit();
                 return cl.getCodigo();
-            }catch(Exception e){
-                if(em.getTransaction().isActive()){
+            } catch (Exception e) {
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
                 throw e;
-            }            
-        }catch(Exception e){
+            }
+        } catch (Exception e) {
             throw new SQLException("Error al actualizar el cliente", e);
         }
     }
 
     @Override
     public int borrarCliente(Cliente cl) throws SQLException {
-        try(EntityManager em =  emf.createEntityManager()){
+        try (EntityManager em = emf.createEntityManager()) {
             try {
                 em.getTransaction().begin();
                 Cliente buscado = em.find(Cliente.class, cl.getCodigo());
-                if(buscado != null){
+                if (buscado != null) {
                     em.remove(buscado);
                     em.getTransaction().commit();
                     return 1;
@@ -176,26 +175,38 @@ public class ConcesionarioJpaDAOImp implements ConcesionarioDAO {
                 em.getTransaction().commit();
                 return 0;
             } catch (Exception e) {
-                if(em.getTransaction().isActive()){
+                if (em.getTransaction().isActive()) {
                     em.getTransaction().rollback();
                 }
                 throw e;
             }
-        }catch(Exception e){
-            throw new SQLException("Error al borrar cliente",e);
+        } catch (Exception e) {
+            throw new SQLException("Error al borrar cliente", e);
         }
     }
 
     @Override
     public List<Cliente> listaClientes() throws SQLException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'listaClientes'");
+        try (EntityManager em = emf.createEntityManager()) {
+
+            return em.createQuery("SELECT cl FROM Cliente cl", Cliente.class).getResultList();
+        } catch (Exception e) {
+            throw new SQLException("Error al obtener la lista de clientes", e);
+        }
     }
 
     @Override
     public Cliente buscarClientePorDni(String dni) throws SQLException {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'buscarClientePorDni'");
+        try (EntityManager em = emf.createEntityManager()) {
+            return em.createQuery("SELECT cl FROM Cliente cl WHERE cl.dni = :dni", Cliente.class)
+                    .setParameter("dni", dni)
+                    .getResultList()
+                    .stream()
+                    .findFirst()
+                    .orElse(null);
+        } catch (Exception e) {
+            throw new SQLException("Error al consultar a la base de datos", e);
+        }
     }
 
 }
