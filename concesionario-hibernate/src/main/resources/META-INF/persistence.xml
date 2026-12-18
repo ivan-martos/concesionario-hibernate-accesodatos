@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence
+                                 https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <persistence-unit name="miUnidadPersistencia" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- Declara aquí tus entidades si no se detectan automáticamente:
+        <class>com.ejemplo.modelo.Usuario</class>
+        -->
+
+
+        <properties>
+            <!-- Configuración de conexión a MariaDB -->
+            <property name="jakarta.persistence.jdbc.driver" value="org.mariadb.jdbc.Driver"/>
+            <property name="jakarta.persistence.jdbc.url" value="jdbc:mariadb://192.168.3.1:3306/dam"/>
+            <property name="jakarta.persistence.jdbc.user" value="dam"/>
+            <property name="jakarta.persistence.jdbc.password" value="dam_pw"/>
+
+            <!-- Configuración de Hibernate 6 -->
+            <!--Hibernate 6 detecta automáticamente MariaDb-->
+            <property name="hibernate.show_sql" value="true"/>  <!-- true: Muestra las consultas SQL en consola | false: Las oculta -->
+            <property name="hibernate.format_sql" value="true"/>
+            <property name="hibernate.hbm2ddl.auto" value="update"/>
+        </properties>
+    </persistence-unit>
+
+</persistence>
